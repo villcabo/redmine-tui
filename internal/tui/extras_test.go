@@ -50,11 +50,21 @@ func TestListOrderCycles(t *testing.T) {
 	api := &fakeAPI{issues: listIssues()}
 	m := newTestModel(api, Options{})
 	settle(t, m, m.reloadList())
+	last := func() redmine.ListQuery { return api.queries[len(api.queries)-1] }
+
+	if q := last(); q.Sort != "id:desc" {
+		t.Fatalf("the default order is newest created first, query = %+v", q)
+	}
 
 	press(t, m, "O")
-	q := api.queries[len(api.queries)-1]
-	if q.Sort != "due_date,priority:desc" || !q.WithDueDate {
-		t.Fatalf("first O should sort by due date over dated issues, query = %+v", q)
+	if q := last(); q.Sort != "" || q.WithDueDate {
+		t.Fatalf("first O should sort by last update, query = %+v", q)
+	}
+	containsAll(t, ansi.Strip(m.render()), "Order: updated")
+
+	press(t, m, "O")
+	if q := last(); q.Sort != "due_date,priority:desc" || !q.WithDueDate {
+		t.Fatalf("second O should sort by due date over dated issues, query = %+v", q)
 	}
 	out := ansi.Strip(m.render())
 	containsAll(t, out, "Order: due date (dated only)", "11/20/2026")
@@ -62,9 +72,8 @@ func TestListOrderCycles(t *testing.T) {
 		t.Errorf("ordering by due date shows the Due column, header %q", header)
 	}
 
-	press(t, m, "O", "O", "O")
-	q = api.queries[len(api.queries)-1]
-	if q.Sort != "" || q.WithDueDate {
+	press(t, m, "O", "O")
+	if q := last(); q.Sort != "id:desc" || q.WithDueDate {
 		t.Fatalf("O should cycle back to the default order, query = %+v", q)
 	}
 	if header := strings.Split(ansi.Strip(m.render()), "\n")[3]; strings.Contains(header, "Due") {
