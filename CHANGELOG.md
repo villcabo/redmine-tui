@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- An issue that is in the list and is also a child of an expanded row was drawn twice.
+  It now shows only under its parent while that row is expanded, and returns to its own
+  row when the parent is collapsed.
+
 ## [1.2.0] - 2026-12-18
 
 ### Added

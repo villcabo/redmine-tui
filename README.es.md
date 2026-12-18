@@ -164,7 +164,8 @@ proyecto largo del tipo "Padre - Hijo" muestra su última parte. Recargar deja e
 issue.
 
 Desplegar una fila muestra todo su subárbol, a cualquier profundidad y en cualquier estado, con las
-mismas columnas. La vista previa muestra el porcentaje hecho, el vencimiento (rojo si está vencido,
+mismas columnas. Una hija que también está en la lista pasa bajo su padre mientras este está
+desplegado. La vista previa muestra el porcentaje hecho, el vencimiento (rojo si está vencido,
 ámbar si vence en dos días o menos) y cuántas hijas están cerradas.
 
 ### Teclas: detalle del issue

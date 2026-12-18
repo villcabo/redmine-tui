@@ -161,6 +161,7 @@ your name on every row; it comes back while a row is expanded. A long "Parent - 
 shows its last part. Reloading keeps the cursor on the same issue.
 
 Expanding a row shows its whole subtree, at any depth and in any status, with the same columns.
+A child that is also in the list moves under its parent while the parent is expanded.
 The preview shows percent done, the due date (red when overdue, amber within two days) and how
 many children are closed.
 

@@ -28,6 +28,9 @@ type listModel struct {
 	issues  []redmine.Issue
 	total   int
 	visible []listRow
+	// tucked counts the loaded issues that match the quick filter but have no row of
+	// their own, because they are already shown under an expanded parent.
+	tucked int
 
 	// kids holds the direct children of each loaded issue, asked once per page.
 	kids map[int][]redmine.Issue
@@ -226,27 +229,51 @@ func (l *listModel) refilter() {
 	l.top = min(l.top, l.cursor)
 }
 
+// rebuild lists the loaded issues that pass the quick filter, each expanded one followed
+// by its subtree. An issue that is also loaded on its own is shown only inside that
+// subtree while its ancestor is expanded, never twice.
 func (l *listModel) rebuild() {
 	q := lower(l.query)
-	l.visible = l.visible[:0]
+	shown := func(is redmine.Issue) bool { return q == "" || matches(is, q) }
+
+	trees := map[int][]treeRow{}
+	nested := map[int]bool{}
+	for _, is := range l.issues {
+		if !l.expanded[is.ID] || !shown(is) {
+			continue
+		}
+		trees[is.ID] = l.subtreeRows(is.ID)
+		for _, tr := range trees[is.ID] {
+			nested[tr.issue.ID] = true
+		}
+	}
+
+	l.visible, l.tucked = l.visible[:0], 0
 	for i := range l.issues {
 		is := &l.issues[i]
-		if q != "" && !matches(*is, q) {
+		if !shown(*is) {
+			continue
+		}
+		if nested[is.ID] {
+			l.tucked++
 			continue
 		}
 		l.visible = append(l.visible, listRow{issue: is})
-		if !l.expanded[is.ID] {
-			continue
-		}
-		sub, ok := l.subtrees[is.ID]
-		if !ok {
-			sub = l.kids[is.ID]
-		}
-		for _, tr := range buildTree(is.ID, sub) {
+		for _, tr := range trees[is.ID] {
 			child := tr.issue
 			l.visible = append(l.visible, listRow{issue: &child, child: true, root: is.ID, prefix: tr.prefix})
 		}
 	}
+}
+
+// subtreeRows is the subtree drawn under an expanded issue: the fetched one, or its
+// direct children until it arrives.
+func (l *listModel) subtreeRows(id int) []treeRow {
+	sub, ok := l.subtrees[id]
+	if !ok {
+		sub = l.kids[id]
+	}
+	return buildTree(id, sub)
 }
 
 func (l *listModel) row(pos int) (listRow, bool) {
@@ -256,13 +283,24 @@ func (l *listModel) row(pos int) (listRow, bool) {
 	return l.visible[pos], true
 }
 
-// selectRow puts the cursor on the row of issue id, if it is visible.
+// selectRow puts the cursor on the row of issue id, if it is visible. An issue that moved
+// between its own row and a place under an expanded parent is followed there.
 func (l *listModel) selectRow(id int, child bool) {
+	other := -1
 	for pos, r := range l.visible {
-		if r.issue.ID == id && r.child == child {
+		if r.issue.ID != id {
+			continue
+		}
+		if r.child == child {
 			l.cursor = pos
 			return
 		}
+		if other < 0 {
+			other = pos
+		}
+	}
+	if other >= 0 {
+		l.cursor = other
 	}
 }
 
@@ -406,8 +444,10 @@ func (l *listModel) countText(e env) string {
 	}
 }
 
+// topLevelVisible counts the loaded issues that pass the quick filter, wherever they
+// are drawn.
 func (l *listModel) topLevelVisible() int {
-	n := 0
+	n := l.tucked
 	for _, r := range l.visible {
 		if !r.child {
 			n++
