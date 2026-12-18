@@ -152,7 +152,7 @@ Dentro de la aplicación, `?` muestra la lista de teclas.
 | `→` `l` / `←` `h` / `space` | desplegar / plegar las hijas de la fila: `+3` marca un issue con 3 hijas, `−3` uno desplegado |
 | `N` | issue nuevo |
 | `o` | abrir en el navegador |
-| `r` | recargar |
+| `r` / `F5` | recargar la lista, la búsqueda y cada issue abierto. `F5` funciona en cualquier lugar, también al escribir o detrás de un diálogo |
 | `?` | ayuda |
 | `q` / `ctrl+c` | salir |
 
@@ -186,7 +186,7 @@ tracker y asignado; Relaciones muestra el asunto y el estado del otro issue.
 | `n` | agregar una nota (`$EDITOR`, o un área de texto de la aplicación si no hay editor) |
 | `D` | cambiar el porcentaje hecho (0 a 100 de 10 en 10) |
 | `A` | asignar: a mí, a un miembro del proyecto, o sin asignar |
-| `g` `s` `y` `o` `r` | ir a, buscar, copiar, navegador, recargar |
+| `g` `s` `y` `o` `r` / `F5` | ir a, buscar, copiar, navegador, recargar (también la lista de atrás) |
 | `esc` / `backspace` | volver |
 
 ### Formulario de issue nuevo

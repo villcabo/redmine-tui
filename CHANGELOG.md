@@ -4,6 +4,18 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2026-12-18
+
+### Added
+
+- `F5` reloads from anywhere: the list, the search and every open issue, also while
+  typing a quick filter, in the form or behind a dialog.
+
+### Changed
+
+- `r` reloads everything on screen and behind it, like `F5`: reloading an issue also
+  reloads the list it was opened from, so going back no longer shows the old row.
+
 ## [1.1.0] - 2026-11-21
 
 ### Added
@@ -93,5 +105,6 @@ First public release.
   `DELETE` and no request to users, projects or custom fields other than reads.
 - A write that times out or fails on the network is never retried.
 
+[1.2.0]: https://github.com/villcabo/redmine-tui/releases/tag/v1.2.0
 [1.1.0]: https://github.com/villcabo/redmine-tui/releases/tag/v1.1.0
 [1.0.0]: https://github.com/villcabo/redmine-tui/releases/tag/v1.0.0
