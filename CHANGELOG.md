@@ -6,6 +6,22 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- A top-level row whose parent is also in the list shows a dim `↳ #<parent>` before its
+  subject, ahead of the `+n` / `−n` children mark.
+- Reloading with `r` or `F5` also refreshes statuses and priorities, so a status renamed or
+  removed in Redmine is picked up without restarting.
+
+### Changed
+
+- The default order is now newest created first, instead of last updated: a row no longer
+  jumps to the top when the issue changes or gets a new child. `O` still cycles through
+  updated, due date and priority.
+- In "assigned to me", the Assignee column that returns while a row is expanded no longer
+  repeats your name on the top-level rows; only the descendants show their assignee, and the
+  column is sized from those.
+
 ### Fixed
 
 - An issue that is in the list and is also a child of an expanded row was drawn twice.
