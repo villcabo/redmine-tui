@@ -367,6 +367,7 @@ func (m *Model) forwardMsg(msg tea.Msg) tea.Cmd {
 
 func (m *Model) setStatuses(list []redmine.Status) {
 	m.statusList = list
+	m.statuses = make(map[int]redmine.Status, len(list))
 	m.defaultStatus = 0
 	for _, s := range list {
 		m.statuses[s.ID] = s
@@ -692,9 +693,10 @@ func (m *Model) reloadList() tea.Cmd {
 const refreshKey = "f5"
 
 // refreshData asks Redmine again for everything on screen and behind it: the list, the
-// search and every open issue, so going back never shows a stale copy.
+// search and every open issue, so going back never shows a stale copy. Statuses and
+// priorities come too, since an admin can rename or remove them while the app is open.
 func (m *Model) refreshData() tea.Cmd {
-	cmds := []tea.Cmd{m.spin.Tick}
+	cmds := []tea.Cmd{m.spin.Tick, fetchStatusesCmd(m.api), fetchPrioritiesCmd(m.api)}
 	if m.list.loaded || m.activeScreen() == screenList {
 		cmds = append(cmds, m.reloadList())
 	}
