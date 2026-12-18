@@ -144,23 +144,25 @@ Press `?` inside the app for the list of keys.
 | `a` | toggle open / all statuses |
 | `/` | quick text filter over the loaded rows (`esc` clears it) |
 | `p` | toggle the preview panel (shown from 140 columns) |
-| `O` | change the order: updated (default), due date, priority, created. Due date lists only issues that have one, because Redmine puts undated issues first, and adds a Due column |
+| `O` | change the order: created (default, newest first), updated, due date, priority. Due date lists only issues that have one, because Redmine puts undated issues first, and adds a Due column |
 | `S` `c` `n` `D` `A` | status, quick close, note, percent done, assign, on the selected row, without opening it. The issue is fetched first, for its workflow statuses |
 | `y` | copy: link, `#id`, title, `#id title` |
 | `→` `l` / `←` `h` / `space` | expand / collapse the children of the row: `+3` marks an issue with 3 children, `−3` an expanded one |
 | `N` | new issue |
 | `o` | open in the browser |
-| `r` / `F5` | reload the list, the search and every open issue. `F5` works anywhere, also while typing or behind a dialog |
+| `r` / `F5` | reload the list, the search, every open issue, and the statuses and priorities. `F5` works anywhere, also while typing or behind a dialog |
 | `?` | help |
 | `q` / `ctrl+c` | quit |
 
 Long lists load 100 issues at a time and fetch the next page when you reach the end; the header
 shows "100 of 340". When the terminal is narrow the table hides the Project column first, then
 Tracker, then Priority. In "assigned to me" the Assignee column is left out, since it would repeat
-your name on every row; it comes back while a row is expanded. A long "Parent - Child" project name
+your name on every row; it comes back while a row is expanded, filled in for the descendants only. A top-level row whose
+parent is also in the list starts with a dim `↳ #42`. A long "Parent - Child" project name
 shows its last part. Reloading keeps the cursor on the same issue.
 
 Expanding a row shows its whole subtree, at any depth and in any status, with the same columns.
+A child that is also in the list moves under its parent while the parent is expanded.
 The preview shows percent done, the due date (red when overdue, amber within two days) and how
 many children are closed.
 

@@ -513,13 +513,13 @@ func TestViewsAndFiltersBuildTheQuery(t *testing.T) {
 		do   func()
 		want redmine.ListQuery
 	}{
-		{name: "created by me", do: func() { press(t, m, "v", "down", "enter") }, want: redmine.ListQuery{Author: "me", Status: "open"}},
-		{name: "watching", do: func() { press(t, m, "v", "down", "down", "enter") }, want: redmine.ListQuery{Watcher: "me", Status: "open"}},
-		{name: "all issues", do: func() { press(t, m, "v", "down", "down", "down", "enter") }, want: redmine.ListQuery{Status: "open"}},
-		{name: "toggle to every status", do: func() { press(t, m, "a") }, want: redmine.ListQuery{Status: "*"}},
-		{name: "assigned to a chosen user", do: func() { press(t, m, "v", "down", "down", "down", "down", "enter", "down", "enter") }, want: redmine.ListQuery{Assigned: "31", Status: "*"}},
-		{name: "by project", do: func() { press(t, m, "v", "down", "down", "down", "down", "down", "down", "enter", "down", "enter") }, want: redmine.ListQuery{ProjectID: 2, Status: "*"}},
-		{name: "clear filters", do: func() { press(t, m, "F") }, want: redmine.ListQuery{Status: "open"}},
+		{name: "created by me", do: func() { press(t, m, "v", "down", "enter") }, want: redmine.ListQuery{Author: "me", Status: "open", Sort: "id:desc"}},
+		{name: "watching", do: func() { press(t, m, "v", "down", "down", "enter") }, want: redmine.ListQuery{Watcher: "me", Status: "open", Sort: "id:desc"}},
+		{name: "all issues", do: func() { press(t, m, "v", "down", "down", "down", "enter") }, want: redmine.ListQuery{Status: "open", Sort: "id:desc"}},
+		{name: "toggle to every status", do: func() { press(t, m, "a") }, want: redmine.ListQuery{Status: "*", Sort: "id:desc"}},
+		{name: "assigned to a chosen user", do: func() { press(t, m, "v", "down", "down", "down", "down", "enter", "down", "enter") }, want: redmine.ListQuery{Assigned: "31", Status: "*", Sort: "id:desc"}},
+		{name: "by project", do: func() { press(t, m, "v", "down", "down", "down", "down", "down", "down", "enter", "down", "enter") }, want: redmine.ListQuery{ProjectID: 2, Status: "*", Sort: "id:desc"}},
+		{name: "clear filters", do: func() { press(t, m, "F") }, want: redmine.ListQuery{Status: "open", Sort: "id:desc"}},
 	}
 	for _, s := range steps {
 		t.Run(s.name, func(t *testing.T) {
@@ -561,7 +561,7 @@ func TestFilterPanelAppliesEveryFilterOnClose(t *testing.T) {
 	if len(api.queries) != before+1 {
 		t.Fatalf("closing the panel must reload once, got %d requests", len(api.queries)-before)
 	}
-	want := redmine.ListQuery{ProjectID: 2, Status: redmine.StatusClosed, TrackerID: 2, Author: "31"}
+	want := redmine.ListQuery{ProjectID: 2, Status: redmine.StatusClosed, TrackerID: 2, Author: "31", Sort: "id:desc"}
 	if got := api.queries[len(api.queries)-1]; got != want {
 		t.Errorf("query = %+v, want %+v", got, want)
 	}

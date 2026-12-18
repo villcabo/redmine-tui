@@ -146,25 +146,27 @@ Dentro de la aplicación, `?` muestra la lista de teclas.
 | `a` | alternar abiertos / todos los estados |
 | `/` | filtro rápido de texto sobre las filas cargadas (`esc` lo quita) |
 | `p` | alternar el panel de vista previa (se muestra desde 140 columnas) |
-| `O` | cambiar el orden: actualizado (por defecto), vencimiento, prioridad, creado. Vencimiento lista solo los issues que tienen fecha, porque Redmine pone primero los que no tienen, y agrega una columna Vence |
+| `O` | cambiar el orden: creado (por defecto, los más nuevos primero), actualizado, vencimiento, prioridad. Vencimiento lista solo los issues que tienen fecha, porque Redmine pone primero los que no tienen, y agrega una columna Vence |
 | `S` `c` `n` `D` `A` | estado, cierre rápido, nota, porcentaje hecho y asignar sobre la fila elegida, sin abrirla. Primero se pide el issue, por los estados que permite su flujo |
 | `y` | copiar: enlace, `#id`, título, `#id título` |
 | `→` `l` / `←` `h` / `space` | desplegar / plegar las hijas de la fila: `+3` marca un issue con 3 hijas, `−3` uno desplegado |
 | `N` | issue nuevo |
 | `o` | abrir en el navegador |
-| `r` / `F5` | recargar la lista, la búsqueda y cada issue abierto. `F5` funciona en cualquier lugar, también al escribir o detrás de un diálogo |
+| `r` / `F5` | recargar la lista, la búsqueda, cada issue abierto, y los estados y prioridades. `F5` funciona en cualquier lugar, también al escribir o detrás de un diálogo |
 | `?` | ayuda |
 | `q` / `ctrl+c` | salir |
 
 Las listas largas cargan 100 issues y piden la página siguiente al llegar al final; el encabezado
 muestra "100 de 340". Si la terminal es angosta, la tabla oculta primero la columna Proyecto,
 después Tracker y por último Prioridad. En "asignados a mí" no se muestra la columna Asignado,
-porque repetiría tu nombre en cada fila; vuelve mientras haya una fila desplegada. Un nombre de
+porque repetiría tu nombre en cada fila; vuelve mientras haya una fila desplegada, solo con las descendientes. Una fila de primer nivel
+cuyo padre también está en la lista empieza con un `↳ #42` atenuado. Un nombre de
 proyecto largo del tipo "Padre - Hijo" muestra su última parte. Recargar deja el cursor en el mismo
 issue.
 
 Desplegar una fila muestra todo su subárbol, a cualquier profundidad y en cualquier estado, con las
-mismas columnas. La vista previa muestra el porcentaje hecho, el vencimiento (rojo si está vencido,
+mismas columnas. Una hija que también está en la lista pasa bajo su padre mientras este está
+desplegado. La vista previa muestra el porcentaje hecho, el vencimiento (rojo si está vencido,
 ámbar si vence en dos días o menos) y cuántas hijas están cerradas.
 
 ### Teclas: detalle del issue

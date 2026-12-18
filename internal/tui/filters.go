@@ -35,21 +35,23 @@ type filters struct {
 	order      listOrder
 }
 
-// listOrder is how Redmine sorts the list; the zero value is most recently updated first.
+// listOrder is how Redmine sorts the list; the zero value is newest created first, which
+// keeps a row in place when the issue changes (an update, or a new child, moves it to the
+// top of the updated order).
 type listOrder int
 
 const (
-	orderUpdated listOrder = iota
+	orderCreated listOrder = iota
+	orderUpdated
 	orderDue
 	orderPriority
-	orderCreated
 	orderCount
 )
 
 func (o listOrder) next() listOrder { return (o + 1) % orderCount }
 
 func (o listOrder) label(e env) string {
-	return e.t([orderCount]string{"order.updated", "order.due", "order.priority", "order.created"}[o])
+	return e.t([orderCount]string{"order.created", "order.updated", "order.due", "order.priority"}[o])
 }
 
 func defaultFilters() filters {
@@ -150,7 +152,7 @@ func (f filters) summary(e env) string {
 	if f.watched {
 		parts = append(parts, e.t("filter.watched"))
 	}
-	if f.order != orderUpdated {
+	if f.order != orderCreated {
 		parts = append(parts, e.t("filter.order")+": "+f.order.label(e))
 	}
 	return strings.Join(parts, " · ")

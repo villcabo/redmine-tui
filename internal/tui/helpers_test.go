@@ -40,10 +40,12 @@ type fakeAPI struct {
 	createCalls int
 	// tree answers the children, descendants and by-id lookups: each one returns the
 	// issues of tree that match by parent, by ancestry or by id.
-	userNames    map[int]string
-	customDefs   []redmine.CustomFieldDef
-	tree         []redmine.Issue
-	subtreeCalls []int
+	userNames     map[int]string
+	customDefs    []redmine.CustomFieldDef
+	tree          []redmine.Issue
+	subtreeCalls  []int
+	statusCalls   int
+	priorityCalls int
 }
 
 func (f *fakeAPI) ListIssues(_ context.Context, q redmine.ListQuery, offset int) (redmine.IssuePage, error) {
@@ -93,8 +95,16 @@ func (f *fakeAPI) ListIssuesByID(_ context.Context, ids []int) ([]redmine.Issue,
 	}
 	return out, nil
 }
-func (f *fakeAPI) ListStatuses(context.Context) ([]redmine.Status, error) { return testStatuses(), nil }
+func (f *fakeAPI) ListStatuses(context.Context) ([]redmine.Status, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.statusCalls++
+	return testStatuses(), nil
+}
 func (f *fakeAPI) ListPriorities(context.Context) ([]redmine.Priority, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.priorityCalls++
 	return testPriorities(), nil
 }
 func (f *fakeAPI) ListTrackers(context.Context) ([]redmine.IDName, error) {
