@@ -304,13 +304,10 @@ func (l *listModel) selectRow(id int, child bool) {
 	}
 }
 
-func (l *listModel) hasChildRows() bool {
-	for _, r := range l.visible {
-		if r.child {
-			return true
-		}
-	}
-	return false
+// paintsAssignee reports whether a row shows its assignee: in "assigned to me" only the
+// descendants do, since the top-level rows would all repeat the user's own name.
+func (l *listModel) paintsAssignee(r listRow) bool {
+	return l.f.assigned.id != "me" || r.child
 }
 
 func matches(is redmine.Issue, q string) bool {
@@ -566,7 +563,7 @@ func (l *listModel) layout(e env, inner int) tableLayout {
 		w[colStatus] = max(w[colStatus], min(lipgloss.Width(is.Status.Name)+2, 16))
 		w[colPriority] = max(w[colPriority], min(lipgloss.Width(is.Priority.Name)+2, 11))
 		w[colTracker] = max(w[colTracker], min(lipgloss.Width(is.Tracker.Name), 12))
-		if is.AssignedTo != nil {
+		if is.AssignedTo != nil && l.paintsAssignee(r) {
 			w[colAssignee] = max(w[colAssignee], min(lipgloss.Width(is.AssignedTo.Name), 18))
 		}
 		w[colProject] = max(w[colProject], min(lipgloss.Width(projectLabel(is.Project.Name, projectWidth)), projectWidth))
@@ -577,7 +574,7 @@ func (l *listModel) layout(e env, inner int) tableLayout {
 	if l.f.order == orderDue {
 		order = slices.Insert(order, len(order)-1, colDue)
 	}
-	if l.f.assigned.id == "me" && !l.hasChildRows() {
+	if !slices.ContainsFunc(l.visible, l.paintsAssignee) {
 		order = slices.DeleteFunc(order, func(c column) bool { return c == colAssignee })
 	}
 	hidden := 0
@@ -714,11 +711,13 @@ func (l *listModel) renderRow(e env, lay tableLayout, r listRow, selected bool, 
 		case colTracker:
 			cell = p.text(e.st.dim, is.Tracker.Name, w)
 		case colSubject:
-			lead, leadStyle := l.subjectLead(r)
-			lw := min(lipgloss.Width(lead), w)
-			cell = p.text(leadStyle(e), lead, lw) + p.text(subjectStyle, is.Subject, w-lw)
+			cell = l.subjectCell(e, p, r, subjectStyle, w)
 		case colAssignee:
-			cell = assigneeCell(e, p, is, w)
+			if l.paintsAssignee(r) {
+				cell = assigneeCell(e, p, is, w)
+			} else {
+				cell = p.space(w)
+			}
 		case colProject:
 			cell = p.text(e.st.dim, projectLabel(is.Project.Name, projectWidth), w)
 		case colDue:
@@ -738,21 +737,48 @@ func (l *listModel) renderRow(e env, lay tableLayout, r listRow, selected bool, 
 	return truncate(line, inner)
 }
 
-// subjectLead is what goes before the subject: the tree glyphs of a descendant, or
-// "+n" / "−n" on an issue with n children, collapsed or expanded.
-func (l *listModel) subjectLead(r listRow) (string, func(env) lipgloss.Style) {
+// leadPart is a piece of what goes before a subject, with its own style.
+type leadPart struct {
+	text  string
+	style func(env) lipgloss.Style
+}
+
+// subjectCell draws the lead followed by the subject, which gets whatever width is left.
+func (l *listModel) subjectCell(e env, p painter, r listRow, subjectStyle lipgloss.Style, w int) string {
+	var cell string
+	left := w
+	for _, part := range l.subjectLead(r) {
+		pw := min(lipgloss.Width(part.text), left)
+		cell += p.text(part.style(e), part.text, pw)
+		left -= pw
+	}
+	return cell + p.text(subjectStyle, r.issue.Subject, left)
+}
+
+// subjectLead is what goes before the subject: the tree glyphs of a descendant, or for a
+// top-level row "↳ #id" when its parent is loaded too, then "+n" / "−n" on an issue with
+// n children, collapsed or expanded.
+func (l *listModel) subjectLead(r listRow) []leadPart {
+	dim := func(e env) lipgloss.Style { return e.st.dim }
 	if r.child {
-		return r.prefix, func(e env) lipgloss.Style { return e.st.dim }
+		return []leadPart{{r.prefix, dim}}
 	}
-	n := len(l.kids[r.issue.ID])
-	if n == 0 {
-		return "", func(e env) lipgloss.Style { return e.st.text }
+	var lead []leadPart
+	if parent := r.issue.Parent; parent != nil && l.isLoaded(parent.ID) {
+		lead = append(lead, leadPart{fmt.Sprintf("↳ #%d ", parent.ID), dim})
 	}
-	sign := "+"
-	if l.expanded[r.issue.ID] {
-		sign = "−"
+	if n := len(l.kids[r.issue.ID]); n > 0 {
+		sign := "+"
+		if l.expanded[r.issue.ID] {
+			sign = "−"
+		}
+		lead = append(lead, leadPart{fmt.Sprintf("%s%d ", sign, n), func(e env) lipgloss.Style { return e.st.accent.Bold(true) }})
 	}
-	return fmt.Sprintf("%s%d ", sign, n), func(e env) lipgloss.Style { return e.st.accent.Bold(true) }
+	return lead
+}
+
+func (l *listModel) isLoaded(id int) bool {
+	return slices.ContainsFunc(l.issues, func(is redmine.Issue) bool { return is.ID == id })
 }
 
 // ---- preview ----------------------------------------------------------
