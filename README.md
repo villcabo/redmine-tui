@@ -150,7 +150,7 @@ Press `?` inside the app for the list of keys.
 | `→` `l` / `←` `h` / `space` | expand / collapse the children of the row: `+3` marks an issue with 3 children, `−3` an expanded one |
 | `N` | new issue |
 | `o` | open in the browser |
-| `r` | reload |
+| `r` / `F5` | reload the list, the search and every open issue. `F5` works anywhere, also while typing or behind a dialog |
 | `?` | help |
 | `q` / `ctrl+c` | quit |
 
@@ -183,7 +183,7 @@ priority, tracker and assignee; Relations shows the subject and status of the ot
 | `n` | add a note (`$EDITOR`, or an in-app text area if there is no editor) |
 | `D` | set percent done (0 to 100 in steps of 10) |
 | `A` | assign: to me, to a project member, or unassigned |
-| `g` `s` `y` `o` `r` | go to, search, copy, browser, reload |
+| `g` `s` `y` `o` `r` / `F5` | go to, search, copy, browser, reload (the list behind it too) |
 | `esc` / `backspace` | back |
 
 ### New issue form

@@ -411,6 +411,9 @@ func (m *Model) handleKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	}
 	m.flash = flashMsg{}
 
+	if key == refreshKey {
+		return m, m.refreshData()
+	}
 	if m.modal != nil {
 		return m, m.modal.handleKey(m, msg)
 	}
@@ -467,7 +470,7 @@ func (m *Model) handleListKey(key string) tea.Cmd {
 		m.list.f.statusName = ""
 		return m.reloadList()
 	case "r":
-		return m.reloadList()
+		return m.refreshData()
 	case "o":
 		if is := m.list.selected(); is != nil {
 			return m.openBrowser(is.ID)
@@ -560,7 +563,7 @@ func (m *Model) handleSearchKey(key string) tea.Cmd {
 			m.openCopyMenu(r.ID, "")
 		}
 	case "r":
-		return m.startSearch(s.query)
+		return m.refreshData()
 	default:
 		s.move(key, m.env())
 	}
@@ -578,8 +581,7 @@ func (m *Model) handleDetailKey(d *detailModel, key string, msg tea.KeyPressMsg)
 	case "o":
 		return m.openBrowser(d.id)
 	case "r":
-		d.loading, d.err = true, nil
-		return tea.Batch(fetchIssueCmd(m.api, d.uid, d.id), m.spin.Tick)
+		return m.refreshData()
 	case "y":
 		subject := ""
 		if d.issue != nil {
@@ -683,6 +685,27 @@ func (m *Model) knownIssue(id int) (is *redmine.Issue, full bool) {
 func (m *Model) reloadList() tea.Cmd {
 	gen := m.list.startLoad()
 	return tea.Batch(fetchIssuesCmd(m.api, gen, m.list.f.query(), 0), m.spin.Tick)
+}
+
+// refreshKey reloads from anywhere: no text input uses it, so it also works while typing
+// and behind a dialog, where "r" is a letter.
+const refreshKey = "f5"
+
+// refreshData asks Redmine again for everything on screen and behind it: the list, the
+// search and every open issue, so going back never shows a stale copy.
+func (m *Model) refreshData() tea.Cmd {
+	cmds := []tea.Cmd{m.spin.Tick}
+	if m.list.loaded || m.activeScreen() == screenList {
+		cmds = append(cmds, m.reloadList())
+	}
+	if m.search != nil {
+		cmds = append(cmds, m.startSearch(m.search.query))
+	}
+	for _, d := range m.stack {
+		d.loading, d.err = true, nil
+		cmds = append(cmds, fetchIssueCmd(m.api, d.uid, d.id))
+	}
+	return tea.Batch(cmds...)
 }
 
 func (m *Model) applyFilters(f filters) tea.Cmd {
@@ -919,7 +942,7 @@ func (m *Model) helpView(e env) string {
 		{"→ ← / space", "help.row.expand"},
 		{"tab / ← →", "help.row.tabs"},
 		{"o", "help.row.browser"},
-		{"r", "help.row.reload"},
+		{"r / f5", "help.row.reload"},
 		{"S", "help.row.status"},
 		{"c", "help.row.close"},
 		{"n", "help.row.note"},
